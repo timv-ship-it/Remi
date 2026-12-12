@@ -43,7 +43,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 </style>
 <script>
 /* toont een fout op het scherm, zodat we op de iPad kunnen zien wat er misgaat */
-window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#F0504A;color:#fff;padding:14px 18px;font:16px/1.4 system-ui,sans-serif';d.textContent='Er ging iets mis (v0.3.1): '+m+' (regel '+l+')';(document.body||document.documentElement).appendChild(d)}catch(e){}};
+window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#F0504A;color:#fff;padding:14px 18px;font:16px/1.4 system-ui,sans-serif';d.textContent='Er ging iets mis (v0.3.2): '+m+' (regel '+l+')';(document.body||document.documentElement).appendChild(d)}catch(e){}};
 </script>
 </head>
 <body>
@@ -282,7 +282,7 @@ input[type=range]{width:min(100%,420px);accent-color:var(--accent);height:32px}
 </style>
 <button class="back" data-go="sProfiles" aria-label="Terug">‹</button>
 <h1>Voor ouders</h1>
-<p class="small">Remi versie 0.3.1</p>
+<p class="small">Remi versie 0.3.2</p>
 <div class="panel">
 <h2>Microfoon</h2>
 <p>Klap een paar keer zoals je kind klapt. Licht het vakje groen op, dan telt de klap mee. Praten mag het liefst niet meetellen.</p>
@@ -407,22 +407,28 @@ const Snd={
 
 /* ---------- microfoon: luidheid en klappen ---------- */
 const Mic={
-  ok:false,bezig:false,level:0,floor:.01,laatste:-1,onKlap:null,
+  ok:false,bezig:false,level:0,floor:.01,vorige:0,klaar:true,sinds:0,laatste:-1,onKlap:null,
   async start(){
     if(this.ok)return true;if(this.bezig)return false;this.bezig=true;
     try{
       Snd.start();
       const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-      const src=Snd.ctx.createMediaStreamSource(s);this.an=Snd.ctx.createAnalyser();this.an.fftSize=512;src.connect(this.an);
+      const src=Snd.ctx.createMediaStreamSource(s);this.an=Snd.ctx.createAnalyser();this.an.fftSize=2048;src.connect(this.an);
       this.buf=new Float32Array(this.an.fftSize);this.bbuf=new Uint8Array(this.an.fftSize);this.ok=true;this.loop();return true
     }catch(e){return false}finally{this.bezig=false}
   },
-  drempel(){return Math.max(.13-store.inst.gevoelig*.11,this.floor*4)},
+  drempel(){return Math.max(.45-store.inst.gevoelig*.38,this.floor*10)},
   loop(){
-    if(this.an.getFloatTimeDomainData)this.an.getFloatTimeDomainData(this.buf);else{this.an.getByteTimeDomainData(this.bbuf);for(let i=0;i<this.bbuf.length;i++)this.buf[i]=(this.bbuf[i]-128)/128}let piek=0,sum=0;for(const x of this.buf){sum+=x*x;const a=Math.abs(x);if(a>piek)piek=a}
-    const rms=Math.sqrt(sum/this.buf.length);this.level=rms;
+    /* venster van ~46 ms, zodat ook een trage iPad geen klap tussen twee metingen mist */
+    if(this.an.getFloatTimeDomainData)this.an.getFloatTimeDomainData(this.buf);else{this.an.getByteTimeDomainData(this.bbuf);for(let i=0;i<this.bbuf.length;i++)this.buf[i]=(this.bbuf[i]-128)/128}
+    let piek=0,sum=0;for(let i=0;i<this.buf.length;i++){const x=this.buf[i];sum+=x*x;const a=x<0?-x:x;if(a>piek)piek=a}
+    const rms=Math.sqrt(sum/this.buf.length);this.level=piek;
     if(rms<this.floor*3)this.floor=this.floor*.995+rms*.005;
-    if(rms>this.drempel()&&piek>rms*3)this.onKlap&&this.onKlap(Snd.ctx.currentTime-.03,'mic');
+    /* alleen het begin van een klap telt: kort en scherp (piek veel hoger dan gemiddeld), daarna eerst weer zakken */
+    const d=this.drempel(),nu=Snd.ctx.currentTime;
+    if(this.klaar&&piek>d&&piek>this.vorige*1.3&&piek>rms*3){this.klaar=false;this.sinds=nu;this.onKlap&&this.onKlap(nu-.04,'mic')}
+    else if(!this.klaar&&(piek<d*.5||(piek<d*.8&&nu-this.sinds>.2)))this.klaar=true;
+    this.vorige=piek;
     requestAnimationFrame(()=>this.loop())
   }
 };
@@ -604,7 +610,8 @@ async function ronde(){
   const goed=patroon.map((f,i)=>{const n=klappen.filter(t=>t>=start+(i-.25)*b&&t<start+(i+.75)*b).length;return n>=FRUIT[f].min&&n<=FRUIT[f].max});
   goed.forEach((g,i)=>{const c=$('c'+i);c.classList.add(g?'ok':'nok');c.querySelector('.mark').textContent=g?'✓':'!'});
   bezig=false;
-  if(goed.every(Boolean))await gelukt();
+  const aantalGoed=goed.filter(Boolean).length;
+  if(aantalGoed>=(kid.fruit.niveau===1?3:4)||aantalGoed===4)await gelukt();
   else{Snd.giechel();$('fruitText').textContent=ZIN.bijna;await Stem.zeg('bijna');knoppen(true)}
 }
 async function gelukt(){
