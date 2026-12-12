@@ -43,7 +43,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 </style>
 <script>
 /* toont een fout op het scherm, zodat we op de iPad kunnen zien wat er misgaat */
-window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#F0504A;color:#fff;padding:14px 18px;font:16px/1.4 system-ui,sans-serif';d.textContent='Er ging iets mis (v0.5): '+m+' (regel '+l+')';(document.body||document.documentElement).appendChild(d)}catch(e){}};
+window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#F0504A;color:#fff;padding:14px 18px;font:16px/1.4 system-ui,sans-serif';d.textContent='Er ging iets mis (v0.6): '+m+' (regel '+l+')';(document.body||document.documentElement).appendChild(d)}catch(e){}};
 </script>
 </head>
 <body>
@@ -345,11 +345,13 @@ input[type=range]{width:min(100%,420px);accent-color:var(--accent);height:32px}
 </style>
 <button class="back" data-go="sProfiles" aria-label="Terug">‹</button>
 <h1>Voor ouders</h1>
-<p class="small">Remi versie 0.5</p>
+<p class="small">Remi versie 0.6</p>
 <div class="panel">
 <h2>Microfoon</h2>
 <p>Klap een paar keer zoals je kind klapt. Licht het vakje groen op, dan telt de klap mee. Praten mag het liefst niet meetellen.</p>
 <div class="row"><label for="gevoelig">Minder gevoelig</label><input type="range" id="gevoelig" min="0" max="1" step="0.05"><span>Gevoeliger</span></div>
+<p><b>IJken:</b> laat je kind 5 keer klappen. De app onthoudt hoe hard dat op deze iPad binnenkomt en stelt zich daarop af. Bij een nieuwe speler gebeurt dit vanzelf bij het ei.</p>
+<div class="row"><button class="btn main mini" id="ijkBtn">IJken: 5 klappen</button><span class="small" id="ijkState"></span></div>
 <div class="row"><button class="btn ghost mini" id="micTest">Test starten</button><span class="flash" id="flash">klap</span><span class="small" id="micState"></span></div>
 <div class="meter" style="position:relative;width:100%;max-width:520px;background:#F2EFFF" aria-hidden="true"><div id="oMeter"></div><span id="oLijn" style="position:absolute;top:-4px;bottom:-4px;width:4px;background:#23213A;border-radius:2px;left:50%"></span></div>
 <p class="small">De balk laat zien hoe hard de microfoon je hoort. Een klap moet over het zwarte streepje komen.</p>
@@ -377,7 +379,7 @@ const wacht=ms=>new Promise(r=>setTimeout(r,ms));
 const KEY='remi.v2';
 let store={spelers:[],inst:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.spelers))store=s}catch(e){}
-store.inst=Object.assign({gevoelig:.85,stem:''},store.inst||{});
+store.inst=Object.assign({gevoelig:.85,stem:'',latentie:.1,klapPiek:0},store.inst||{});
 if(!store.inst.v2){store.inst.v2=true;store.inst.gevoelig=Math.max(store.inst.gevoelig,.85)}
 store.spelers.forEach(s=>{s.fruit=s.fruit||{niveau:1,gegeten:0};s.sterren=s.sterren||0});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
@@ -410,7 +412,8 @@ const ZIN={
   liedLeeg:'Kies eerst wat fruit.',
   liedMooi:'Wat een mooi lied! Nog een keer?',
   sst:'Bij de maan klap je niet. Dan ben je heel stil.',
-  tel1:'Eén',tel2:'Twee',tel3:'Drie',tel4:'Vier'
+  tel1:'Eén',tel2:'Twee',tel3:'Drie',tel4:'Vier',
+  w_peer:'Peer',w_appel:'Appel',w_sinaas:'Sinaasappel',w_sst:'Sst'
 };
 
 /* ---------- opnames in IndexedDB ---------- */
@@ -435,15 +438,15 @@ const Stem={
     return [...this.lijst].sort((a,b)=>score(b)-score(a))[0]||null;
   },
   stop(){try{speechSynthesis.cancel()}catch(e){}if(this.el){this.el.pause();this.el=null}},
-  async zeg(id){
+  async zeg(id,rate){
     this.stop();
     const blob=await Rec.get(id);
     if(blob)return new Promise(res=>{const a=document.createElement('audio');this.el=a;a.src=URL.createObjectURL(blob);a.onended=a.onerror=()=>res();a.play().catch(()=>res())});
-    return this.tts(ZIN[id]||id);
+    return this.tts(ZIN[id]||id,rate);
   },
-  tts(t){return new Promise(res=>{
+  tts(t,rate){return new Promise(res=>{
     if(!('speechSynthesis' in window))return res();
-    try{const u=new SpeechSynthesisUtterance(t),v=this.kies();u.lang='nl-NL';if(v)u.voice=v;u.rate=1;u.pitch=1;
+    try{const u=new SpeechSynthesisUtterance(t),v=this.kies();u.lang='nl-NL';if(v)u.voice=v;u.rate=rate||1;u.pitch=1;
       const klaar=()=>{clearTimeout(tm);res()};const tm=setTimeout(res,1500+t.length*90);u.onend=u.onerror=klaar;speechSynthesis.speak(u)}catch(e){res()}
   })}
 };
@@ -499,12 +502,19 @@ const Mic={
     if(this.ok)return true;if(this.bezig)return false;this.bezig=true;
     try{
       Snd.start();
-      const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+      const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true}});
       const src=Snd.ctx.createMediaStreamSource(s);this.an=Snd.ctx.createAnalyser();this.an.fftSize=2048;src.connect(this.an);
+      /* oude Safari verwerkt een node alleen als hij aan de uitgang hangt: via volume 0 */
+      const stil=Snd.ctx.createGain();stil.gain.value=0;this.an.connect(stil);stil.connect(Snd.ctx.destination);
       this.buf=new Float32Array(this.an.fftSize);this.bbuf=new Uint8Array(this.an.fftSize);this.ok=true;this.loop();return true
     }catch(e){return false}finally{this.bezig=false}
   },
-  drempel(){return Math.max(.25-store.inst.gevoelig*.235,this.floor*6)},
+  drempel(){
+    if(this.ijk)return Math.max(.03,this.floor*6);
+    const g=store.inst.gevoelig;
+    /* na het ijken: een deel van hoe hard dit kind op dit apparaat klapt */
+    if(store.inst.klapPiek)return Math.max(store.inst.klapPiek*(.6-g*.5),this.floor*5);
+    return Math.max(.25-g*.235,this.floor*6)},
   loop(){
     /* venster van ~46 ms, zodat ook een trage iPad geen klap tussen twee metingen mist */
     if(this.an.getFloatTimeDomainData)this.an.getFloatTimeDomainData(this.buf);else{this.an.getByteTimeDomainData(this.bbuf);for(let i=0;i<this.bbuf.length;i++)this.buf[i]=(this.bbuf[i]-128)/128}
@@ -513,7 +523,7 @@ const Mic={
     if(rms<this.floor*3)this.floor=this.floor*.995+rms*.005;
     /* alleen het begin van een klap telt: kort en scherp (piek veel hoger dan gemiddeld), daarna eerst weer zakken */
     const d=this.drempel(),nu=Snd.ctx.currentTime;
-    if(this.klaar&&piek>d&&piek>this.vorige*1.3&&piek>rms*2.5){this.klaar=false;this.sinds=nu;this.onKlap&&this.onKlap(nu-.04,'mic')}
+    if(this.klaar&&piek>d&&piek>this.vorige*1.3&&piek>rms*2.5){this.klaar=false;this.sinds=nu;this.onKlap&&this.onKlap(nu-.04,'mic',piek)}
     else if(!this.klaar&&(piek<d*.5||(piek<d*.8&&nu-this.sinds>.2)))this.klaar=true;
     this.vorige=piek;
     requestAnimationFrame(()=>this.loop())
@@ -521,7 +531,10 @@ const Mic={
 };
 /* één ingang voor elke klap: microfoon of tik op het scherm */
 let klapHandler=null,laatsteKlap=-1;
-function klap(t,bron){if(t-laatsteKlap<.11)return;laatsteKlap=t;klapHandler&&klapHandler(t,bron)}
+function klap(t,bron,piek){if(t-laatsteKlap<.11)return;laatsteKlap=t;klapHandler&&klapHandler(t,bron,piek)}
+/* ijken: luister hoe hard er geklapt wordt en onthoud dat voor dit apparaat */
+const Ijk={pieken:[],start(){Mic.ijk=true;this.pieken=[]},voeg(p){if(Mic.ijk&&p)this.pieken.push(p)},
+  klaar(){Mic.ijk=false;const p=this.pieken.slice().sort((a,b)=>a-b);if(p.length<3)return false;store.inst.klapPiek=p[Math.floor(p.length/2)];save();return true}};
 Mic.onKlap=klap;
 
 /* ---------- noten: vaste do, Boomwhackers kleuren ---------- */
@@ -534,7 +547,7 @@ const NOTEN=[
 /* ---------- schermen ---------- */
 let scherm='sProfiles';
 function go(id){
-  Stem.stop();klapHandler=null;gen++;bezig=false;
+  Stem.stop();klapHandler=null;gen++;bezig=false;if(Mic.ijk)Mic.ijk=false;
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scherm=id;
   const f={sHome:renderHome,sEgg:startEgg,sBelly:renderBelly,sProfiles:renderKids,sFruit:startFruit,sOuders:renderOuders,sHL:startHL,sLied:startLied}[id];if(f)f();
 }
@@ -624,7 +637,7 @@ async function startEgg(){
   cracks=0;$('hatched').style.display='none';$('eggWrap').style.display='block';
   document.querySelectorAll('.crack').forEach(c=>c.style.opacity=0);
   $('eggHint').textContent=ZIN.eiSlaap;Stem.zeg('eiSlaap');
-  klapHandler=()=>hit();
+  Ijk.start();klapHandler=(t,bron,p)=>{if(bron==='mic')Ijk.voeg(p);hit()};
   const ok=await Mic.start();
   if(!ok)$('eggHint').textContent='Tik op het ei om Remi wakker te maken!';
   cancelAnimationFrame(eiRaf);
@@ -642,7 +655,7 @@ function hit(){
 async function hatch(){
   $('eggWrap').style.display='none';$('hatched').style.display='block';Snd.brul();
   $('eggHint').textContent=ZIN.eiUit;
-  kid.fase='kuiken';kid.sterren++;save();
+  Ijk.klaar();kid.fase='kuiken';kid.sterren++;save();
   await wacht(1100);if(scherm!=='sEgg')return;Snd.hoera();await Stem.zeg('eiUit');
   await wacht(1200);if(scherm==='sEgg')go('sHome');
 }
@@ -703,11 +716,13 @@ function aftellen(t0,b,g){
   }
   setTimeout(()=>{$('tel').classList.remove('on')},(t0+4*b-Snd.nu)*1000);
 }
+/* fruitnamen meepraten op de tel */
+function zegOpTel(start,b,g){patroon.forEach((f,i)=>setTimeout(()=>{if(g===gen)Stem.zeg('w_'+f,f==='sinaas'?1.4:1.1)},Math.max(0,(start+i*b-Snd.nu)*1000-140)))}
 function markeer(i,aan){document.querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('now',!!aan&&j===i))}
 async function speelVoor(){
   const b=60/BPM,t0=Snd.nu+.4;
   aftellen(t0,b,gen);
-  const start=t0+4*b;
+  const start=t0+4*b;zegOpTel(start,b,gen);
   patroon.forEach((f,i)=>{FRUIT[f].klap.forEach(o=>Snd.klap(start+(i+o)*b));const g=gen;setTimeout(()=>{if(g===gen)markeer(i,true)},(start+i*b-Snd.nu)*1000)});
   await wacht((start+4*b-Snd.nu)*1000+150);markeer(-1);
 }
@@ -719,17 +734,21 @@ async function ronde(){
   $('fruitText').textContent=ZIN.jij;await Stem.zeg('jij');if(weg())return;
   /* aftellen en luisteren */
   const b=60/BPM,t0=Snd.nu+.4;aftellen(t0,b,g);
-  const start=t0+4*b,eind=start+4*b,klappen=[];
-  klapHandler=(t,bron)=>{if(t<start-(bron==='mic'?.12:.25)*b||t>eind)return;klappen.push(t);const i=Math.min(3,Math.max(0,Math.floor((t-start+.25*b)/b)));const k=$('k'+i);if(k)k.insertAdjacentHTML('beforeend','<i></i>')};
+  const start=t0+4*b,eind=start+4*b,klappen=[],lat=store.inst.latentie;zegOpTel(start,b,g);
+  klapHandler=(t,bron)=>{if(bron==='mic')t-=lat;if(t<start-.3*b||t>eind)return;klappen.push({t,bron});const i=Math.min(3,Math.max(0,Math.floor((t-start+.25*b)/b)));const k=$('k'+i);if(k)k.insertAdjacentHTML('beforeend','<i></i>')};
   for(let i=0;i<4;i++)setTimeout(()=>{if(!weg())markeer(i,true)},(start+i*b-Snd.nu)*1000);
-  await wacht((eind-Snd.nu)*1000+120);if(weg())return;klapHandler=null;markeer(-1);
+  await wacht((eind-Snd.nu)*1000+lat*1000+150);if(weg())return;klapHandler=null;markeer(-1);
   /* beoordelen per tel */
-  window.__remi.laatste={start,b,klappen:[...klappen]};
-  const goed=patroon.map((f,i)=>{const n=klappen.filter(t=>t>=start+(i-.25)*b&&t<start+(i+.75)*b).length;return n>=FRUIT[f].min&&n<=FRUIT[f].max});
+  window.__remi.laatste={start,b,klappen:klappen.slice()};
+  const goed=patroon.map((f,i)=>{const n=klappen.filter(k=>(i===0?k.t>=start-.3*b:k.t>=start+(i-.25)*b)&&k.t<start+(i+.75)*b).length;return n>=FRUIT[f].min&&n<=FRUIT[f].max});
+  /* vertraging van de microfoon leren: hoe ver liggen de klappen gemiddeld naast de tel? */
+  const verwacht=[];patroon.forEach((f,i)=>FRUIT[f].klap.forEach(o=>verwacht.push(start+(i+o)*b)));
+  const afw=klappen.filter(k=>k.bron==='mic').map(k=>{let best=9;verwacht.forEach(v=>{if(Math.abs(k.t-v)<Math.abs(best))best=k.t-v});return best}).filter(x=>Math.abs(x)<.3*b).sort((a,c)=>a-c);
+  if(afw.length>=3){store.inst.latentie=Math.min(.35,Math.max(0,lat+.3*afw[Math.floor(afw.length/2)]));save()}
   goed.forEach((g,i)=>{const c=$('c'+i);c.classList.add(g?'ok':'nok');c.querySelector('.mark').textContent=g?'✓':'!'});
   bezig=false;
   const aantalGoed=goed.filter(Boolean).length;
-  if(aantalGoed>=(kid.fruit.niveau===1?3:4)||aantalGoed===4)await gelukt();
+  if(aantalGoed>=3)await gelukt();
   else{Snd.giechel();$('fruitText').textContent=ZIN.bijna;await Stem.zeg('bijna');knoppen(true)}
 }
 async function gelukt(){
@@ -862,12 +881,19 @@ async function neemOp(b){
   r.onstop=async()=>{s.getTracks().forEach(t=>t.stop());opname=null;if(delen.length)await Rec.put(b.dataset.rec,new Blob(delen,{type:r.mimeType||'audio/mp4'}));vulOpnames()};
   r.start();
 }
+function testHandler(){if(!testAan)return;$('flash').classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>$('flash').classList.remove('on'),180)}
 function renderOuders(){
   $('gevoelig').value=store.inst.gevoelig;vulStemmen();vulOpnames();
-  klapHandler=()=>{if(!testAan)return;$('flash').classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>$('flash').classList.remove('on'),180)};
+  klapHandler=testHandler;
 }
 $('gevoelig').addEventListener('input',e=>{store.inst.gevoelig=+e.target.value;save()});
 function ouderMeter(){if(scherm!=='sOuders')return;const max=.6,l=Math.min(1,Mic.level/max);$('oMeter').style.width=(l*100)+'%';$('oLijn').style.left=(Math.min(1,Mic.drempel()/max)*100)+'%';requestAnimationFrame(ouderMeter)}
+$('ijkBtn').addEventListener('click',async()=>{
+  const ok=await Mic.start();if(!ok){$('ijkState').textContent='De microfoon doet niet mee.';return}
+  ouderMeter();Ijk.start();let n=0;$('ijkState').textContent='Klap maar! 0 van 5';
+  klapHandler=(t,bron,p)=>{if(bron!=='mic')return;Ijk.voeg(p);n++;Snd.marimba(60+n*2,.5);$('ijkState').textContent=`Klap maar! ${n} van 5`;
+    if(n>=5){Ijk.klaar();$('ijkState').textContent='Klaar! De klapsterkte is opgeslagen.';klapHandler=testHandler}};
+});
 $('micTest').addEventListener('click',async()=>{const ok=await Mic.start();if(ok)ouderMeter();testAan=ok;$('micState').textContent=ok?'Klap maar!':'De microfoon doet niet mee. Geef toestemming in de instellingen.';$('micTest').textContent=ok?'Test loopt':'Opnieuw proberen'});
 $('stemKeuze').addEventListener('change',e=>{store.inst.stem=e.target.value;save()});
 $('stemTest').addEventListener('click',()=>Stem.tts(ZIN.eiUit));
