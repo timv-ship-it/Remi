@@ -43,7 +43,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 </style>
 <script>
 /* toont een fout op het scherm, zodat we op de iPad kunnen zien wat er misgaat */
-window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#F0504A;color:#fff;padding:14px 18px;font:16px/1.4 system-ui,sans-serif';d.textContent='Er ging iets mis (v0.4): '+m+' (regel '+l+')';(document.body||document.documentElement).appendChild(d)}catch(e){}};
+window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#F0504A;color:#fff;padding:14px 18px;font:16px/1.4 system-ui,sans-serif';d.textContent='Er ging iets mis (v0.4.1): '+m+' (regel '+l+')';(document.body||document.documentElement).appendChild(d)}catch(e){}};
 </script>
 </head>
 <body>
@@ -292,7 +292,7 @@ input[type=range]{width:min(100%,420px);accent-color:var(--accent);height:32px}
 </style>
 <button class="back" data-go="sProfiles" aria-label="Terug">‹</button>
 <h1>Voor ouders</h1>
-<p class="small">Remi versie 0.4</p>
+<p class="small">Remi versie 0.4.1</p>
 <div class="panel">
 <h2>Microfoon</h2>
 <p>Klap een paar keer zoals je kind klapt. Licht het vakje groen op, dan telt de klap mee. Praten mag het liefst niet meetellen.</p>
@@ -385,6 +385,15 @@ const Stem={
   })}
 };
 if('speechSynthesis' in window){Stem.laad();speechSynthesis.onvoiceschanged=()=>{Stem.laad();if(scherm==='sOuders')vulStemmen()}}
+
+/* ---------- geluid en stem ontgrendelen: iPad laat pas geluid toe na een aanraking ---------- */
+let ontgrendeld=false;
+function ontgrendel(){
+  if(ontgrendeld)return;ontgrendeld=true;
+  try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='nl-NL';speechSynthesis.speak(u)}}catch(e){}
+  try{const c=Snd.start(),b=c.createBuffer(1,1,22050),src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0)}catch(e){}
+}
+['touchend','mouseup','click','keydown'].forEach(ev=>document.addEventListener(ev,ontgrendel,true));
 
 /* ---------- audio engine ---------- */
 const Snd={
