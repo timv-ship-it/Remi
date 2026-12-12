@@ -17,7 +17,7 @@
 :root{--bg:#F2EFFF;--ink:#23213A;--soft:#4A4766;--accent:#5B4BD6;--green:#4CC9A0;--sh:#d9d3fb}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));overflow-y:auto}
+.screen{position:fixed;top:0;right:0;bottom:0;left:0;display:none;flex-direction:column;align-items:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));overflow-y:auto}
 .screen.on{display:flex}
 h1{margin:0;font-size:clamp(30px,5vw,50px);font-weight:700;text-align:center}
 h2{margin:0}
@@ -43,7 +43,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 </style>
 <script>
 /* toont een fout op het scherm, zodat we op de iPad kunnen zien wat er misgaat */
-window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#F0504A;color:#fff;padding:14px 18px;font:16px/1.4 system-ui,sans-serif';d.textContent='Er ging iets mis (v0.3): '+m+' (regel '+l+')';(document.body||document.documentElement).appendChild(d)}catch(e){}};
+window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#F0504A;color:#fff;padding:14px 18px;font:16px/1.4 system-ui,sans-serif';d.textContent='Er ging iets mis (v0.3.1): '+m+' (regel '+l+')';(document.body||document.documentElement).appendChild(d)}catch(e){}};
 </script>
 </head>
 <body>
@@ -138,7 +138,7 @@ window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style
 .editing .del{display:grid}
 .editing .kidWrap .kid:not(.add){animation:wob .5s infinite}
 .under{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.dlgBack{position:fixed;inset:0;background:rgba(35,33,58,.45);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}
+.dlgBack{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(35,33,58,.45);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}
 .dlgBack.on{display:flex}
 .dlg{background:#fff;border-radius:32px;padding:28px;width:min(92vw,460px);display:flex;flex-direction:column;gap:18px;font-size:22px}
 .dlg h2{font-size:30px}
@@ -170,7 +170,7 @@ window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style
 .hero svg{width:150px;height:160px;flex:none;animation:bob 3s ease-in-out infinite}
 .bubble{background:#fff;border-radius:28px;padding:18px 24px;font-size:24px;line-height:1.3}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;width:100%;max-width:980px}
-.tile{aspect-ratio:1/1;border-radius:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:600;box-shadow:0 8px 0 rgba(0,0,0,.12);position:relative}
+.tile{aspect-ratio:1/1;min-height:200px;border-radius:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:600;box-shadow:0 8px 0 rgba(0,0,0,.12);position:relative}
 .tile:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .tile>svg{width:100px;height:100px}
 .tile.locked{filter:grayscale(.9);opacity:.55}
@@ -183,7 +183,7 @@ window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style
 <button class="round" id="speakBtn" aria-label="Laat Remi praten"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#23213A" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></svg></button>
 </div>
 </div>
-<div class="hero"><svg id="heroPic"><use href="#egg"/></svg><div class="bubble" id="heroText"></div></div>
+<div class="hero"><svg id="heroPic"><use href="#egg" xlink:href="#egg"/></svg><div class="bubble" id="heroText"></div></div>
 <div class="tiles" id="tiles"></div>
 </section>
 
@@ -199,7 +199,7 @@ window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style
 #hatched{display:none;width:min(60vw,320px);animation:pop .7s ease-out}
 </style>
 <button class="back" data-go="sHome" aria-label="Terug">‹</button>
-<button id="eggWrap" aria-label="Tik op het ei"><svg viewBox="0 0 300 380"><use href="#egg"/>
+<button id="eggWrap" aria-label="Tik op het ei"><svg viewBox="0 0 300 380"><use href="#egg" xlink:href="#egg"/>
 <path class="crack" d="M150 40 L140 75 L160 95 L145 125"/>
 <path class="crack" d="M60 190 L95 200 L105 230 L135 235"/>
 <path class="crack" d="M240 180 L210 205 L220 235 L190 245"/>
@@ -207,7 +207,7 @@ window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style
 <path class="crack" d="M230 300 L200 285 L185 312 L155 305"/>
 <path class="crack" d="M145 125 L150 160 L135 190 L150 235 L150 305"/>
 </svg></button>
-<svg id="hatched" viewBox="0 0 420 440" role="img" aria-label="Remi is uit het ei gekomen"><use href="#remi"/></svg>
+<svg id="hatched" viewBox="0 0 420 440" role="img" aria-label="Remi is uit het ei gekomen"><use href="#remi" xlink:href="#remi"/></svg>
 <div class="meter" aria-hidden="true"><div id="meterBar"></div></div>
 <p class="hint" id="eggHint"></p>
 </section>
@@ -251,7 +251,7 @@ window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style
 .lvl{font-size:18px;color:var(--soft)}
 </style>
 <button class="back" id="fruitBack" aria-label="Terug">‹</button>
-<div class="fTop"><svg class="remi" id="fruitRemi" viewBox="0 0 420 440" aria-hidden="true"><use href="#remi"/></svg><div class="bubble" id="fruitText"></div><span class="stars" id="fruitStars"></span></div>
+<div class="fTop"><svg class="remi" id="fruitRemi" viewBox="0 0 420 440" aria-hidden="true"><use href="#remi" xlink:href="#remi"/></svg><div class="bubble" id="fruitText"></div><span class="stars" id="fruitStars"></span></div>
 <div class="cards" id="cards"></div>
 <div class="fBottom">
 <button class="btn ghost" id="againBtn" disabled>Nog een keer</button>
@@ -282,7 +282,7 @@ input[type=range]{width:min(100%,420px);accent-color:var(--accent);height:32px}
 </style>
 <button class="back" data-go="sProfiles" aria-label="Terug">‹</button>
 <h1>Voor ouders</h1>
-<p class="small">Remi versie 0.3</p>
+<p class="small">Remi versie 0.3.1</p>
 <div class="panel">
 <h2>Microfoon</h2>
 <p>Klap een paar keer zoals je kind klapt. Licht het vakje groen op, dan telt de klap mee. Praten mag het liefst niet meetellen.</p>
@@ -302,8 +302,9 @@ input[type=range]{width:min(100%,420px);accent-color:var(--accent);height:32px}
 </section>
 
 <script>
-{
+(function(){
 const $=id=>document.getElementById(id);
+function opTik(el,fn){if(window.PointerEvent)el.addEventListener('pointerdown',fn);else{el.addEventListener('touchstart',function(e){e.preventDefault();fn(e)});el.addEventListener('mousedown',fn)}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wacht=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -413,12 +414,12 @@ const Mic={
       Snd.start();
       const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
       const src=Snd.ctx.createMediaStreamSource(s);this.an=Snd.ctx.createAnalyser();this.an.fftSize=512;src.connect(this.an);
-      this.buf=new Float32Array(this.an.fftSize);this.ok=true;this.loop();return true
+      this.buf=new Float32Array(this.an.fftSize);this.bbuf=new Uint8Array(this.an.fftSize);this.ok=true;this.loop();return true
     }catch(e){return false}finally{this.bezig=false}
   },
   drempel(){return Math.max(.13-store.inst.gevoelig*.11,this.floor*4)},
   loop(){
-    this.an.getFloatTimeDomainData(this.buf);let piek=0,sum=0;for(const x of this.buf){sum+=x*x;const a=Math.abs(x);if(a>piek)piek=a}
+    if(this.an.getFloatTimeDomainData)this.an.getFloatTimeDomainData(this.buf);else{this.an.getByteTimeDomainData(this.bbuf);for(let i=0;i<this.bbuf.length;i++)this.buf[i]=(this.bbuf[i]-128)/128}let piek=0,sum=0;for(const x of this.buf){sum+=x*x;const a=Math.abs(x);if(a>piek)piek=a}
     const rms=Math.sqrt(sum/this.buf.length);this.level=rms;
     if(rms<this.floor*3)this.floor=this.floor*.995+rms*.005;
     if(rms>this.drempel()&&piek>rms*3)this.onKlap&&this.onKlap(Snd.ctx.currentTime-.03,'mic');
@@ -445,7 +446,7 @@ function go(id){
   const f={sHome:renderHome,sEgg:startEgg,sBelly:renderBelly,sProfiles:renderKids,sFruit:startFruit,sOuders:renderOuders}[id];if(f)f();
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-const sterren=n=>`<svg width="26" height="26" aria-hidden="true"><use href="#i-star"/></svg>${n}`;
+const sterren=n=>`<svg width="26" height="26" aria-hidden="true"><use href="#i-star" xlink:href="#i-star"/></svg>${n}`;
 
 /* ---------- dialoog ---------- */
 function dialoog({titel,tekst='',invoer=false,ja='Oké',rood=false}){
@@ -468,7 +469,7 @@ function renderKids(){
   $('profTitle').textContent=editing?'Spelers beheren':sp.length?'Wie gaat er spelen?':'Wie komt Remi wakker maken?';
   $('manageBtn').style.display=sp.length?'block':'none';
   $('manageBtn').textContent=editing?'Klaar':'Spelers beheren';
-  $('kids').innerHTML=sp.map(k=>`<div class="kidWrap"><button class="kid" data-k="${esc(k.id)}"><svg aria-hidden="true"><use href="#${k.fase==='ei'?'egg':'remi'}"/></svg><span class="naam">${esc(k.naam)}</span></button><button class="del" data-del="${esc(k.id)}" aria-label="${esc(k.naam)} verwijderen">×</button></div>`).join('')
+  $('kids').innerHTML=sp.map(k=>`<div class="kidWrap"><button class="kid" data-k="${esc(k.id)}"><svg aria-hidden="true"><use href="#${k.fase==='ei'?'egg':'remi'}" xlink:href="#${k.fase==='ei'?'egg':'remi'}"/></svg><span class="naam">${esc(k.naam)}</span></button><button class="del" data-del="${esc(k.id)}" aria-label="${esc(k.naam)} verwijderen">×</button></div>`).join('')
     +`<button class="kid add" id="addBtn"><span class="plus">+</span>Nieuwe speler</button>`;
   $('kids').querySelectorAll('.kid[data-k]').forEach(b=>b.addEventListener('click',()=>{if(editing)return;Snd.marimba(67);kid=kidData(b.dataset.k);go('sHome')}));
   $('kids').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{
@@ -489,10 +490,10 @@ $('ouderBtn').addEventListener('click',()=>go('sOuders'));
 
 /* ---------- startscherm ---------- */
 const ICONS={
-  fruit:'<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#f-appel"/></svg>',
+  fruit:'<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#f-appel" xlink:href="#f-appel"/></svg>',
   pijl:'<svg viewBox="0 0 90 90" aria-hidden="true"><path d="M28 70 V22 M14 36 L28 20 L42 36" stroke="#5363D6" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 20 V68 M48 54 L62 70 L76 54" stroke="#A35BD9" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  ei:'<svg aria-hidden="true"><use href="#egg"/></svg>',
-  buik:'<svg aria-hidden="true"><use href="#remi"/></svg>'
+  ei:'<svg aria-hidden="true"><use href="#egg" xlink:href="#egg"/></svg>',
+  buik:'<svg aria-hidden="true"><use href="#remi" xlink:href="#remi"/></svg>'
 };
 const SPELLEN=[
   {id:'ei',naam:'Het ei',kleur:'#FFE9C7',icon:'ei',open:d=>d.fase==='ei',ga:'sEgg'},
@@ -502,7 +503,7 @@ const SPELLEN=[
 ];
 function renderHome(){
   const d=kid;$('whoBtn').textContent=d.naam;$('homeStars').innerHTML=sterren(d.sterren);
-  $('heroPic').innerHTML=`<use href="#${d.fase==='ei'?'egg':'remi'}"/>`;
+  (function(u,h){u.setAttribute('href',h);u.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',h)})($('heroPic').querySelector('use'),d.fase==='ei'?'#egg':'#remi');
   const zin=d.fase==='ei'?'thuisEi':'thuis';$('heroText').textContent=ZIN[zin];
   $('tiles').innerHTML=SPELLEN.filter(s=>s.id!=='ei'||d.fase==='ei').map(s=>{const open=s.open(d);
     return `<button class="tile${open?'':' locked'}" style="background:${s.kleur}" data-s="${s.id}">${ICONS[s.icon]}${s.naam}${open?'':'<span class="lock" aria-label="nog dicht"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#23213A" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'}</button>`}).join('');
@@ -541,12 +542,12 @@ async function hatch(){
   await wacht(1100);if(scherm!=='sEgg')return;Snd.hoera();await Stem.zeg('eiUit');
   await wacht(1200);if(scherm==='sEgg')go('sHome');
 }
-$('eggWrap').addEventListener('pointerdown',()=>{Snd.klap();klap(Snd.nu,'tik')});
+opTik($('eggWrap'),()=>{Snd.klap();klap(Snd.nu,'tik')});
 
 /* ---------- regenboogbuik ---------- */
 function renderBelly(){
   $('bars').innerHTML=NOTEN.map((n,i)=>`<button class="bar" style="background:${n.kleur};height:${40+i*8}%" data-i="${i}" aria-label="${n.do}">${n.do}</button>`).join('');
-  $('bars').querySelectorAll('.bar').forEach(b=>b.addEventListener('pointerdown',()=>{const n=NOTEN[b.dataset.i];Snd.marimba(n.midi);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)}));
+  $('bars').querySelectorAll('.bar').forEach(b=>opTik(b,()=>{const n=NOTEN[b.dataset.i];Snd.marimba(n.midi);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)}));
   Stem.zeg('buik');
 }
 
@@ -567,7 +568,7 @@ function nieuwPatroon(){
   return p;
 }
 function renderKaarten(){
-  $('cards').innerHTML=patroon.map((f,i)=>`<div class="card" id="c${i}"><span class="mark" aria-hidden="true"></span><svg class="note" viewBox="0 0 120 80" aria-hidden="true"><use href="#n-${f}"/></svg><svg class="fruit" viewBox="0 0 100 100" role="img" aria-label="${f}"><use href="#f-${f}"/></svg><span class="syl">${FRUIT[f].syl}</span><span class="claps" id="k${i}"></span></div>`).join('');
+  $('cards').innerHTML=patroon.map((f,i)=>`<div class="card" id="c${i}"><span class="mark" aria-hidden="true"></span><svg class="note" viewBox="0 0 120 80" aria-hidden="true"><use href="#n-${f}" xlink:href="#n-${f}"/></svg><svg class="fruit" viewBox="0 0 100 100" role="img" aria-label="${f}"><use href="#f-${f}" xlink:href="#f-${f}"/></svg><span class="syl">${FRUIT[f].syl}</span><span class="claps" id="k${i}"></span></div>`).join('');
 }
 function fruitUI(){$('fruitStars').innerHTML=sterren(kid.sterren);$('lvlText').textContent=`Niveau ${kid.fruit.niveau} · ${kid.fruit.gegeten} keer goed`}
 function knoppen(aan,ook=true){$('againBtn').disabled=!aan;$('nextBtn').disabled=!(aan&&ook)}
@@ -627,7 +628,7 @@ async function startFruitRonde(){
   if(kid.fruit.niveau===2&&!kid.fruit.sstUitgelegd&&patroon.includes('sst')){kid.fruit.sstUitgelegd=true;save();$('fruitText').textContent=ZIN.sst;await Stem.zeg('sst')}
   ronde();
 }
-$('drum').addEventListener('pointerdown',()=>{const d=$('drum');d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),100);Snd.klap();klap(Snd.nu,'tik')});
+opTik($('drum'),()=>{const d=$('drum');d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),100);Snd.klap();klap(Snd.nu,'tik')});
 $('fruitBack').addEventListener('click',()=>go('sHome'));
 
 /* ---------- voor ouders ---------- */
@@ -665,7 +666,7 @@ $('stemTest').addEventListener('click',()=>Stem.tts(ZIN.eiUit));
 window.__remi={klap:(bron)=>klap(Snd.nu,bron||'test'),get patroon(){return patroon},FRUIT,BPM,get nu(){return Snd.nu}};
 
 renderKids();
-}
+})();
 </script>
 </body>
 </html>
