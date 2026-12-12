@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Remi">
+<meta name="theme-color" content="#F2EFFF">
+<title>Remi de muziekdraak</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Remi v0.1: fundament. Profielen, startscherm, audio engine (marimba), stem, microfoon, ei, regenboogbuik. */
+:root{--bg:#F2EFFF;--ink:#23213A;--soft:#4A4766;--card:#fff;--accent:#5B4BD6;--green:#4CC9A0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+h1{margin:0;font-size:clamp(32px,5vw,52px);font-weight:700;text-align:center}
+p{margin:0}
+button{font-family:inherit;border:0;cursor:pointer;color:inherit}
+.back{position:absolute;top:max(20px,env(safe-area-inset-top));left:20px;width:64px;height:64px;border-radius:50%;background:#fff;font-size:30px;box-shadow:0 4px 0 #d9d3fb}
+.round{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #d9d3fb;display:grid;place-items:center}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<clipPath id="bellyClip"><ellipse cx="200" cy="305" rx="72" ry="82"/></clipPath>
+<symbol id="remi" viewBox="0 0 420 440">
+<g fill="#FFC85C" stroke="#FFC85C" stroke-width="4" stroke-linejoin="round"><path d="M322 335 L334 312 L346 334 Z"/><path d="M354 324 L376 306 L370 332 Z"/><path d="M376 282 L400 270 L388 292 Z"/></g>
+<path d="M290 340 C 360 350, 395 300, 380 250 C 372 222, 350 215, 340 230" fill="none" stroke="#3FB891" stroke-width="30" stroke-linecap="round"/>
+<line x1="340" y1="230" x2="318" y2="196" stroke="#E2B07A" stroke-width="10" stroke-linecap="round"/>
+<ellipse cx="315" cy="191" rx="11" ry="9" fill="#C98E52"/>
+<path d="M140 262 L52 222 Q64 200 44 184 Q60 168 48 146 Q70 140 60 112 L160 214 Z" fill="#9B8CFA" stroke="#9B8CFA" stroke-width="6" stroke-linejoin="round"/>
+<path d="M60 112 L140 240 M48 146 L135 245 M44 184 L130 250" stroke="#7B6BE8" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M260 262 L348 222 Q336 200 356 184 Q340 168 352 146 Q330 140 340 112 L240 214 Z" fill="#9B8CFA" stroke="#9B8CFA" stroke-width="6" stroke-linejoin="round"/>
+<path d="M340 112 L260 240 M352 146 L265 245 M356 184 L270 250" stroke="#7B6BE8" stroke-width="4" stroke-linecap="round" fill="none"/>
+<ellipse cx="200" cy="300" rx="115" ry="105" fill="#4CC9A0"/>
+<g clip-path="url(#bellyClip)">
+<rect x="120" y="223" width="160" height="24" fill="#A35BD9"/><rect x="120" y="247" width="160" height="24" fill="#5363D6"/>
+<rect x="120" y="271" width="160" height="24" fill="#2BB6C4"/><rect x="120" y="295" width="160" height="24" fill="#5BC85A"/>
+<rect x="120" y="319" width="160" height="24" fill="#FFD23F"/><rect x="120" y="343" width="160" height="22" fill="#FF9A3D"/>
+<rect x="120" y="365" width="160" height="24" fill="#F0504A"/>
+</g>
+<ellipse cx="200" cy="305" rx="72" ry="82" fill="none" stroke="#fff" stroke-width="5"/>
+<ellipse cx="95" cy="290" rx="20" ry="30" fill="#3FB891" transform="rotate(25 95 290)"/>
+<ellipse cx="305" cy="290" rx="20" ry="30" fill="#3FB891" transform="rotate(-25 305 290)"/>
+<ellipse cx="150" cy="400" rx="38" ry="20" fill="#3FB891"/><ellipse cx="250" cy="400" rx="38" ry="20" fill="#3FB891"/>
+<path d="M150 60 L160 25 L178 58 Z" fill="#FFC85C" stroke="#FFC85C" stroke-width="8" stroke-linejoin="round"/>
+<path d="M250 60 L240 25 L222 58 Z" fill="#FFC85C" stroke="#FFC85C" stroke-width="8" stroke-linejoin="round"/>
+<circle cx="200" cy="135" r="88" fill="#4CC9A0"/>
+<path d="M188 50 L200 30 L212 50 Z" fill="#FFC85C" stroke="#FFC85C" stroke-width="8" stroke-linejoin="round"/>
+<ellipse cx="200" cy="178" rx="54" ry="34" fill="#82E0C2"/>
+<circle cx="183" cy="168" r="4" fill="#2C8A6C"/><circle cx="217" cy="168" r="4" fill="#2C8A6C"/>
+<path d="M176 188 Q200 210 224 188" fill="none" stroke="#23213A" stroke-width="5" stroke-linecap="round"/>
+<path d="M204 196 L215 194 L210 207 Z" fill="#fff" stroke="#23213A" stroke-width="2" stroke-linejoin="round"/>
+<ellipse cx="128" cy="160" rx="16" ry="10" fill="#FF9EB5" opacity=".8"/><ellipse cx="272" cy="160" rx="16" ry="10" fill="#FF9EB5" opacity=".8"/>
+<circle cx="165" cy="120" r="24" fill="#fff"/><circle cx="235" cy="120" r="24" fill="#fff"/>
+<circle cx="170" cy="124" r="13" fill="#23213A"/><circle cx="240" cy="124" r="13" fill="#23213A"/>
+<circle cx="175" cy="118" r="5" fill="#fff"/><circle cx="245" cy="118" r="5" fill="#fff"/>
+<path d="M142 90 L186 100 M258 90 L214 100" stroke="#23213A" stroke-width="8" stroke-linecap="round"/>
+</symbol>
+<symbol id="egg" viewBox="0 0 300 380">
+<ellipse cx="150" cy="365" rx="100" ry="12" fill="#000" opacity=".08"/>
+<path d="M150 10 C 60 10, 20 170, 20 240 C 20 320, 80 360, 150 360 C 220 360, 280 320, 280 240 C 280 170, 240 10, 150 10 Z" fill="#fff" stroke="#E2DCFF" stroke-width="6"/>
+<circle cx="100" cy="150" r="22" fill="#82E0C2"/><circle cx="200" cy="110" r="15" fill="#9B8CFA"/>
+<circle cx="190" cy="250" r="28" fill="#FFD23F" opacity=".8"/><circle cx="95" cy="280" r="14" fill="#FF9A3D" opacity=".8"/>
+<circle cx="150" cy="200" r="10" fill="#2BB6C4" opacity=".8"/>
+</symbol>
+</defs>
+</svg>
+
+<!-- PROFIELEN -->
+<section class="screen on" id="sProfiles" style="justify-content:center;gap:40px">
+<style>
+.kids{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.kid{width:220px;padding:24px 16px 20px;border-radius:32px;background:#fff;box-shadow:0 8px 0 #d9d3fb;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:32px;font-weight:600}
+.kid:active{transform:translateY(4px);box-shadow:0 4px 0 #d9d3fb}
+.kid svg{width:140px;height:150px}
+.kid{position:relative}
+.kid .naam{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kid.add{background:transparent;border:5px dashed #B9AEFF;box-shadow:none;color:var(--accent);justify-content:center;min-height:236px}
+.kid.add .plus{font-size:72px;line-height:1}
+.del{position:absolute;top:-12px;right:-12px;width:52px;height:52px;border-radius:50%;background:#F0504A;color:#fff;font-size:30px;font-weight:700;display:none;place-items:center;box-shadow:0 4px 0 #b8322d}
+.editing .del{display:grid}
+.editing .kid:not(.add){animation:wob .5s infinite}
+.manage{font-size:18px;font-weight:600;background:transparent;color:var(--soft);text-decoration:underline;padding:12px}
+.dlgBack{position:fixed;inset:0;background:rgba(35,33,58,.45);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}
+.dlgBack.on{display:flex}
+.dlg{background:#fff;border-radius:32px;padding:28px;width:min(92vw,460px);display:flex;flex-direction:column;gap:18px;font-size:22px}
+.dlg h2{margin:0;font-size:30px}
+.dlg input{font:inherit;font-size:26px;padding:14px 18px;border-radius:18px;border:3px solid #E2DCFF;outline:none;user-select:text;-webkit-user-select:text}
+.dlg input:focus{border-color:var(--accent)}
+.dlg .row{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+.btn{font-size:22px;font-weight:600;border-radius:999px;padding:14px 26px;min-height:56px}
+.btn.main{background:var(--accent);color:#fff;box-shadow:0 5px 0 #3F31A8}
+.btn.red{background:#F0504A;color:#fff;box-shadow:0 5px 0 #b8322d}
+.btn.ghost{background:#F2EFFF}
+</style>
+<h1 id="profTitle">Wie gaat er spelen?</h1>
+<div class="kids" id="kids"></div>
+<button class="manage" id="manageBtn">Spelers beheren</button>
+</section>
+
+<!-- DIALOOG -->
+<div class="dlgBack" id="dlgBack" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+<form class="dlg" id="dlg">
+<h2 id="dlgTitle"></h2>
+<p id="dlgText"></p>
+<label id="dlgLabel" for="dlgInput" style="display:none;font-size:18px;color:var(--soft)">Naam</label>
+<input id="dlgInput" maxlength="14" autocomplete="off" autocapitalize="words" style="display:none">
+<div class="row"><button type="button" class="btn ghost" id="dlgNo">Annuleren</button><button type="submit" class="btn main" id="dlgYes">Oké</button></div>
+</form>
+</div>
+
+<!-- START -->
+<section class="screen" id="sHome" style="gap:20px">
+<style>
+.top{width:100%;max-width:980px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.who{font-size:28px;font-weight:600;background:#fff;border-radius:999px;padding:10px 22px;box-shadow:0 4px 0 #d9d3fb}
+.hero{display:flex;align-items:center;gap:20px;max-width:980px;width:100%}
+.hero svg{width:150px;height:160px;flex:none;animation:bob 3s ease-in-out infinite}
+.bubble{background:#fff;border-radius:28px;padding:18px 24px;font-size:24px;line-height:1.3;position:relative}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;width:100%;max-width:980px}
+.tile{aspect-ratio:1/1;border-radius:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:600;box-shadow:0 8px 0 rgba(0,0,0,.12);position:relative}
+.tile:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.tile svg{width:90px;height:90px}
+.tile.locked{filter:grayscale(.9);opacity:.55}
+.lock{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center}
+</style>
+<div class="top">
+<button class="who" id="whoBtn" aria-label="Ander kind kiezen"></button>
+<button class="round" id="speakBtn" aria-label="Laat Remi praten"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#23213A" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></svg></button>
+</div>
+<div class="hero"><svg id="heroPic"><use href="#egg"/></svg><div class="bubble" id="heroText"></div></div>
+<div class="tiles" id="tiles"></div>
+</section>
+
+<!-- EI -->
+<section class="screen" id="sEgg" style="justify-content:center;gap:24px">
+<style>
+#eggWrap{width:min(60vw,320px);transition:transform .08s}
+#eggWrap svg{width:100%;height:auto;display:block}
+.meter{width:min(70vw,420px);height:26px;border-radius:999px;background:#fff;overflow:hidden}
+.meter div{height:100%;width:0;background:linear-gradient(90deg,#5BC85A,#FFD23F,#F0504A);transition:width .06s}
+.hint{font-size:26px;text-align:center;max-width:560px}
+.tap{display:none;font-size:28px;font-weight:600;background:var(--accent);color:#fff;border-radius:999px;padding:18px 36px;box-shadow:0 6px 0 #3F31A8}
+.crack{stroke:#23213A;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .2s}
+#hatched{display:none;width:min(60vw,320px);animation:pop .7s ease-out}
+</style>
+<button class="back" data-go="sHome" aria-label="Terug">‹</button>
+<div id="eggWrap"><svg viewBox="0 0 300 380"><use href="#egg"/>
+<path class="crack" d="M150 40 L140 75 L160 95 L145 125"/>
+<path class="crack" d="M60 190 L95 200 L105 230 L135 235"/>
+<path class="crack" d="M240 180 L210 205 L220 235 L190 245"/>
+<path class="crack" d="M70 300 L105 290 L120 315 L150 305"/>
+<path class="crack" d="M230 300 L200 285 L185 312 L155 305"/>
+<path class="crack" d="M145 125 L150 160 L135 190 L150 235 L150 305"/>
+</svg></div>
+<svg id="hatched" viewBox="0 0 420 440" role="img" aria-label="Remi is uit het ei gekomen"><use href="#remi"/></svg>
+<div class="meter" aria-hidden="true"><div id="meterBar"></div></div>
+<p class="hint" id="eggHint">Remi slaapt nog. Klap heel hard om hem wakker te maken!</p>
+<button class="tap" id="tapBtn">Tik hier om te klappen</button>
+</section>
+
+<!-- REGENBOOGBUIK -->
+<section class="screen" id="sBelly" style="justify-content:center;gap:28px">
+<style>
+.bars{display:flex;gap:12px;align-items:flex-end;height:min(60vh,420px)}
+.bar{width:min(10vw,90px);border-radius:24px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;font-size:26px;font-weight:700;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.18);text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.bar.hit{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+</style>
+<button class="back" data-go="sHome" aria-label="Terug">‹</button>
+<h1>Speel op Remi's buik</h1>
+<div class="bars" id="bars"></div>
+</section>
+
+<script>
+{
+/* ---------- opslag per apparaat ---------- */
+const KEY='remi.v2';
+let store={spelers:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.spelers))store=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const kidData=id=>store.spelers.find(s=>s.id===id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let kid=null,editing=false;
+
+/* ---------- dialoog (alert en prompt werken niet overal) ---------- */
+function dialoog({titel,tekst='',invoer=false,ja='Oké',rood=false}){
+  return new Promise(res=>{
+    const b=$('dlgBack'),inp=$('dlgInput');
+    $('dlgTitle').textContent=titel;$('dlgText').textContent=tekst;$('dlgText').style.display=tekst?'block':'none';
+    inp.style.display=$('dlgLabel').style.display=invoer?'block':'none';inp.value='';
+    $('dlgYes').textContent=ja;$('dlgYes').className='btn '+(rood?'red':'main');
+    b.classList.add('on');if(invoer)setTimeout(()=>inp.focus(),50);
+    const klaar=v=>{b.classList.remove('on');$('dlg').onsubmit=null;$('dlgNo').onclick=null;res(v)};
+    $('dlg').onsubmit=e=>{e.preventDefault();if(invoer&&!inp.value.trim()){inp.focus();return}klaar(invoer?inp.value.trim():true)};
+    $('dlgNo').onclick=()=>klaar(null);
+  });
+}
+
+/* ---------- teksten: hier kunnen later opnames voor in de plaats komen ---------- */
+const ZIN={
+  hallo:n=>`Hoi ${n}! Ik ben Remi.`,
+  eiSlaap:'Remi slaapt nog in zijn ei. Klap heel hard om hem wakker te maken!',
+  eiBijna:'Hij wordt wakker! Nog harder!',
+  eiUit:'ROAAR! Hallo, ik ben Remi! Dank je wel dat je me wakker hebt gemaakt.',
+  thuisEi:n=>`Hoi ${n}. Er ligt een ei. Wat zou erin zitten? Tik op het ei!`,
+  thuisKuiken:n=>`Hoi ${n}! Wat gaan we spelen?`,
+  buik:'Tik op mijn buik. Onderaan klinkt laag, bovenaan klinkt hoog.',
+  dicht:'Dit spel komt later. Eerst moet Remi uit het ei!',
+  binnenkort:'Dit spel bouwen we binnenkort!'
+};
+
+/* ---------- stem: ingebouwde Nederlandse stem van het apparaat ---------- */
+const Stem={
+  v:null,
+  kies(){const vs=speechSynthesis.getVoices().filter(v=>/^nl/i.test(v.lang));this.v=vs.find(v=>/nl-NL/i.test(v.lang))||vs[0]||null},
+  zeg(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';if(this.v)u.voice=this.v;u.rate=.95;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}}
+};
+if('speechSynthesis' in window){Stem.kies();speechSynthesis.onvoiceschanged=()=>Stem.kies()}
+
+/* ---------- audio engine ---------- */
+const Audio={
+  ctx:null,
+  start(){if(!this.ctx){this.ctx=new (window.AudioContext||window.webkitAudioContext)();this.out=this.ctx.createDynamicsCompressor();this.out.connect(this.ctx.destination)}if(this.ctx.state!=='running')this.ctx.resume()},
+  hz:m=>440*2**((m-69)/12),
+  marimba(midi,vel=1,when=0){
+    this.start();const c=this.ctx,t=c.currentTime+when,f=this.hz(midi);
+    const g=c.createGain();g.connect(this.out);
+    [[1,1,1.4],[4,.35,.35],[9.2,.08,.12]].forEach(([mul,amp,dec])=>{
+      const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=f*mul;
+      og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(amp*vel*.5,t+.004);og.gain.exponentialRampToValueAtTime(.0001,t+dec);
+      o.connect(og).connect(g);o.start(t);o.stop(t+dec+.05)});
+  },
+  klap(when=0){
+    this.start();const c=this.ctx,t=c.currentTime+when,len=c.sampleRate*.15,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(len*.12));
+    const s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.value=1400;bp.Q.value=.8;g.gain.value=.8;
+    s.connect(bp).connect(g).connect(this.out);s.start(t)
+  },
+  hoera(){[60,64,67,72].forEach((m,i)=>this.marimba(m,.9,i*.12))}
+};
+
+/* ---------- noten: vaste do, Boomwhackers kleuren ---------- */
+const NOTEN=[
+  {do:'do',letter:'C',midi:60,kleur:'#F0504A'},{do:'re',letter:'D',midi:62,kleur:'#FF9A3D'},
+  {do:'mi',letter:'E',midi:64,kleur:'#E8B800'},{do:'fa',letter:'F',midi:65,kleur:'#5BC85A'},
+  {do:'sol',letter:'G',midi:67,kleur:'#2BB6C4'},{do:'la',letter:'A',midi:69,kleur:'#5363D6'},
+  {do:'si',letter:'B',midi:71,kleur:'#A35BD9'},{do:'do',letter:'C',midi:72,kleur:'#F0504A'}
+];
+
+/* ---------- microfoon: luidheid en klappen ---------- */
+const Mic={
+  ok:false,level:0,floor:.01,last:0,onKlap:null,
+  async start(){
+    if(this.ok)return true;
+    try{
+      Audio.start();
+      const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      const src=Audio.ctx.createMediaStreamSource(s);this.an=Audio.ctx.createAnalyser();this.an.fftSize=1024;src.connect(this.an);
+      this.buf=new Float32Array(this.an.fftSize);this.ok=true;this.loop();return true
+    }catch(e){return false}
+  },
+  loop(){
+    this.an.getFloatTimeDomainData(this.buf);let sum=0;for(const x of this.buf)sum+=x*x;
+    const rms=Math.sqrt(sum/this.buf.length);this.level=rms;
+    if(rms<this.floor*3)this.floor=this.floor*.995+rms*.005;
+    const now=performance.now(),drempel=Math.max(.12,this.floor*6);
+    if(rms>drempel&&now-this.last>180){this.last=now;this.onKlap&&this.onKlap(rms)}
+    requestAnimationFrame(()=>this.loop())
+  }
+};
+
+/* ---------- schermen ---------- */
+const $=id=>document.getElementById(id);
+let screen='sProfiles';
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));screen=id;
+  if(id==='sHome')renderHome();if(id==='sEgg')startEgg();if(id==='sBelly')renderBelly();if(id==='sProfiles')renderKids()}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+
+function renderKids(){
+  const sp=store.spelers;if(!sp.length)editing=false;
+  $('kids').classList.toggle('editing',editing);
+  $('profTitle').textContent=editing?'Spelers beheren':sp.length?'Wie gaat er spelen?':'Wie komt Remi wakker maken?';
+  $('manageBtn').style.display=sp.length?'block':'none';
+  $('manageBtn').textContent=editing?'Klaar':'Spelers beheren';
+  $('kids').innerHTML=sp.map(k=>`<div style="position:relative"><button class="kid" data-k="${esc(k.id)}"><svg aria-hidden="true"><use href="#${k.fase==='ei'?'egg':'remi'}"/></svg><span class="naam">${esc(k.naam)}</span></button><button class="del" data-del="${esc(k.id)}" aria-label="${esc(k.naam)} verwijderen">×</button></div>`).join('')
+    +`<button class="kid add" id="addBtn"><span class="plus">+</span>Nieuwe speler</button>`;
+  $('kids').querySelectorAll('.kid[data-k]').forEach(b=>b.addEventListener('click',()=>{if(editing)return;Audio.start();Audio.marimba(67);kid=kidData(b.dataset.k);go('sHome')}));
+  $('kids').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{
+    const k=kidData(b.dataset.del);
+    const ok=await dialoog({titel:`${k.naam} verwijderen?`,tekst:`Remi van ${k.naam} en alles wat er geleerd is, verdwijnt van dit apparaat.`,ja:'Verwijderen',rood:true});
+    if(ok){store.spelers=store.spelers.filter(s=>s.id!==k.id);save();renderKids()}
+  }));
+  $('addBtn').addEventListener('click',async()=>{
+    Audio.start();
+    const naam=await dialoog({titel:'Nieuwe speler',invoer:true,ja:'Toevoegen'});
+    if(!naam)return;
+    store.spelers.push({id:'s'+Date.now().toString(36),naam:naam.slice(0,14),fase:'ei',sterren:0});save();
+    editing=false;Audio.marimba(72);renderKids();
+  });
+}
+$('manageBtn').addEventListener('click',()=>{editing=!editing;renderKids()});
+
+const SPELLEN=[
+  {id:'ei',naam:'Het ei',kleur:'#FFE9C7',icon:'egg',open:d=>d.fase==='ei',ga:'sEgg'},
+  {id:'buik',naam:'Regenboogbuik',kleur:'#D4F5E9',icon:'remi',open:d=>d.fase!=='ei',ga:'sBelly'},
+  {id:'fruit',naam:'Fruitklappen',kleur:'#FFE0E0',icon:null,emojiSvg:'fruit',open:()=>false},
+  {id:'hooglaag',naam:'Hoog en laag',kleur:'#E2DCFF',icon:null,emojiSvg:'pijl',open:()=>false}
+];
+const ICONS={
+  fruit:'<svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="52" r="28" fill="#F0504A"/><path d="M45 25 Q48 12 58 10" stroke="#7A4A1E" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="58" cy="20" rx="10" ry="5" fill="#5BC85A" transform="rotate(-25 58 20)"/></svg>',
+  pijl:'<svg viewBox="0 0 90 90" aria-hidden="true"><path d="M28 70 V22 M14 36 L28 20 L42 36" stroke="#5363D6" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 20 V68 M48 54 L62 70 L76 54" stroke="#A35BD9" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+function renderHome(){
+  const d=kidData(kid.id);$('whoBtn').textContent=kid.naam;
+  $('heroPic').innerHTML=`<use href="#${d.fase==='ei'?'egg':'remi'}"/>`;
+  const t=d.fase==='ei'?ZIN.thuisEi(kid.naam):ZIN.thuisKuiken(kid.naam);$('heroText').textContent=t;
+  $('tiles').innerHTML=SPELLEN.filter(s=>s.id!=='ei'||d.fase==='ei').map(s=>{const open=s.open(d);
+    const pic=s.icon?`<svg aria-hidden="true"><use href="#${s.icon}"/></svg>`:ICONS[s.emojiSvg];
+    return `<button class="tile${open?'':' locked'}" style="background:${s.kleur}" data-s="${s.id}">${pic}${s.naam}${open?'':'<span class="lock" aria-label="nog dicht"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#23213A" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'}</button>`}).join('');
+  $('tiles').querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>{const s=SPELLEN.find(x=>x.id===b.dataset.s);
+    if(s.open(d)){Audio.marimba(72,.6);go(s.ga)}else{Audio.marimba(48,.5);Stem.zeg(d.fase==='ei'&&s.id!=='ei'?ZIN.dicht:ZIN.binnenkort)}}));
+  setTimeout(()=>Stem.zeg(t),250);
+}
+$('whoBtn').addEventListener('click',()=>go('sProfiles'));
+$('speakBtn').addEventListener('click',()=>Stem.zeg($('heroText').textContent));
+
+/* ---------- het ei: hard en zacht ---------- */
+let cracks=0,raf=0;
+async function startEgg(){
+  cracks=0;$('hatched').style.display='none';$('eggWrap').style.display='block';
+  document.querySelectorAll('.crack').forEach(c=>c.style.opacity=0);
+  $('eggHint').textContent=ZIN.eiSlaap;Stem.zeg(ZIN.eiSlaap);
+  const ok=await Mic.start();
+  $('tapBtn').style.display=ok?'none':'inline-block';
+  if(!ok)$('eggHint').textContent='De microfoon doet niet mee. Tik op de knop om te klappen!';
+  Mic.onKlap=v=>{if(screen==='sEgg')hit(Math.min(1,v*3))};
+  cancelAnimationFrame(raf);const tick=()=>{const l=Mic.ok?Math.min(1,Mic.level*4):0;$('meterBar').style.width=(l*100)+'%';
+    $('eggWrap').style.transform=`rotate(${(Math.random()-.5)*l*30}deg)`;if(screen==='sEgg')raf=requestAnimationFrame(tick)};tick();
+}
+function hit(force){
+  if(cracks>=6)return;
+  cracks++;Audio.marimba(55+cracks*2,.7);
+  document.querySelectorAll('.crack')[cracks-1].style.opacity=1;
+  $('eggWrap').style.animation='none';void $('eggWrap').offsetWidth;$('eggWrap').style.animation='wob .35s';
+  if(cracks===3)Stem.zeg(ZIN.eiBijna);
+  if(cracks>=6)setTimeout(hatch,500);
+}
+function hatch(){
+  $('eggWrap').style.display='none';$('hatched').style.display='block';Audio.hoera();
+  $('eggHint').textContent=ZIN.eiUit;Stem.zeg(ZIN.eiUit);
+  const d=kidData(kid.id);d.fase='kuiken';d.sterren++;save();
+  setTimeout(()=>{if(screen==='sEgg')go('sHome')},5000);
+}
+$('tapBtn').addEventListener('click',()=>{Audio.klap();hit(1)});
+
+/* ---------- regenboogbuik: vrij spelen ---------- */
+function renderBelly(){
+  $('bars').innerHTML=NOTEN.map((n,i)=>`<button class="bar" style="background:${n.kleur};height:${40+i*8}%" data-i="${i}" aria-label="${n.do}">${n.do}</button>`).join('');
+  $('bars').querySelectorAll('.bar').forEach(b=>b.addEventListener('pointerdown',()=>{const n=NOTEN[b.dataset.i];Audio.marimba(n.midi);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)}));
+  Stem.zeg(ZIN.buik);
+}
+
+renderKids();
+}
+</script>
+</body>
+</html>
