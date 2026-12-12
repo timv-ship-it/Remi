@@ -43,7 +43,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 </style>
 <script>
 /* toont een fout op het scherm, zodat we op de iPad kunnen zien wat er misgaat */
-window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#F0504A;color:#fff;padding:14px 18px;font:16px/1.4 system-ui,sans-serif';d.textContent='Er ging iets mis (v0.3.2): '+m+' (regel '+l+')';(document.body||document.documentElement).appendChild(d)}catch(e){}};
+window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#F0504A;color:#fff;padding:14px 18px;font:16px/1.4 system-ui,sans-serif';d.textContent='Er ging iets mis (v0.4): '+m+' (regel '+l+')';(document.body||document.documentElement).appendChild(d)}catch(e){}};
 </script>
 </head>
 <body>
@@ -145,6 +145,10 @@ window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style
 .dlg input{font:inherit;font-size:26px;padding:14px 18px;border-radius:18px;border:3px solid #E2DCFF;outline:none;user-select:text;-webkit-user-select:text}
 .dlg input:focus{border-color:var(--accent)}
 .dlg .row{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+.ages{display:flex;flex-wrap:wrap;gap:8px}
+.age{width:56px;height:56px;border-radius:50%;background:#F2EFFF;font-size:22px;font-weight:600}
+.age.on{background:var(--accent);color:#fff}
+.kid .jaar{font-size:18px;color:var(--soft);margin-top:-8px}
 </style>
 <h1 id="profTitle">Wie gaat er spelen?</h1>
 <div class="kids" id="kids"></div>
@@ -157,6 +161,7 @@ window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style
 <p id="dlgText"></p>
 <label id="dlgLabel" for="dlgInput" style="display:none;font-size:18px;color:var(--soft)">Naam</label>
 <input id="dlgInput" maxlength="14" autocomplete="off" autocapitalize="words" style="display:none">
+<div id="dlgAgeBox" style="display:none;flex-direction:column;gap:8px"><span style="font-size:18px;color:var(--soft)">Leeftijd</span><div class="ages" id="dlgAges" role="radiogroup" aria-label="Leeftijd"></div></div>
 <div class="row"><button type="button" class="btn ghost" id="dlgNo">Annuleren</button><button type="submit" class="btn main" id="dlgYes">Oké</button></div>
 </form>
 </div>
@@ -173,6 +178,7 @@ window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style
 .tile{aspect-ratio:1/1;min-height:200px;border-radius:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:600;box-shadow:0 8px 0 rgba(0,0,0,.12);position:relative}
 .tile:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .tile>svg{width:100px;height:100px}
+.tile .cat{position:absolute;top:16px;left:18px;font-size:15px;font-weight:600;color:var(--soft)}
 .tile.locked{filter:grayscale(.9);opacity:.55}
 .lock{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center}
 </style>
@@ -215,7 +221,7 @@ window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style
 <!-- REGENBOOGBUIK -->
 <section class="screen" id="sBelly" style="justify-content:center;gap:28px">
 <style>
-.bars{display:flex;gap:12px;align-items:flex-end;height:min(60vh,420px)}
+.bars{display:flex;gap:12px;align-items:flex-end;height:min(60vh,420px);touch-action:none}
 .bar{width:min(10vw,90px);border-radius:24px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;font-size:26px;font-weight:700;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.18);text-shadow:0 2px 0 rgba(0,0,0,.2)}
 .bar.hit{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
 </style>
@@ -249,10 +255,14 @@ window.onerror=function(m,s,l,c){try{var d=document.createElement('div');d.style
 .drum{width:150px;height:150px;border-radius:50%;background:#FFC85C;box-shadow:0 8px 0 #D99A2B;font-size:26px;font-weight:700;display:grid;place-items:center}
 .drum:active,.drum.hit{transform:translateY(6px);box-shadow:0 2px 0 #D99A2B}
 .lvl{font-size:18px;color:var(--soft)}
+.tel{position:fixed;left:50%;top:50%;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;background:var(--accent);color:#fff;font-size:110px;font-weight:700;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;z-index:5}
+.tel.on{animation:telPop .7s ease-out forwards}
+@keyframes telPop{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
 </style>
 <button class="back" id="fruitBack" aria-label="Terug">‹</button>
 <div class="fTop"><svg class="remi" id="fruitRemi" viewBox="0 0 420 440" aria-hidden="true"><use href="#remi" xlink:href="#remi"/></svg><div class="bubble" id="fruitText"></div><span class="stars" id="fruitStars"></span></div>
 <div class="cards" id="cards"></div>
+<div class="tel" id="tel" aria-live="polite"></div>
 <div class="fBottom">
 <button class="btn ghost" id="againBtn" disabled>Nog een keer</button>
 <button class="drum" id="drum" aria-label="Klap door hier te tikken">Klap!</button>
@@ -282,12 +292,14 @@ input[type=range]{width:min(100%,420px);accent-color:var(--accent);height:32px}
 </style>
 <button class="back" data-go="sProfiles" aria-label="Terug">‹</button>
 <h1>Voor ouders</h1>
-<p class="small">Remi versie 0.3.2</p>
+<p class="small">Remi versie 0.4</p>
 <div class="panel">
 <h2>Microfoon</h2>
 <p>Klap een paar keer zoals je kind klapt. Licht het vakje groen op, dan telt de klap mee. Praten mag het liefst niet meetellen.</p>
 <div class="row"><label for="gevoelig">Minder gevoelig</label><input type="range" id="gevoelig" min="0" max="1" step="0.05"><span>Gevoeliger</span></div>
 <div class="row"><button class="btn ghost mini" id="micTest">Test starten</button><span class="flash" id="flash">klap</span><span class="small" id="micState"></span></div>
+<div class="meter" style="position:relative;width:100%;max-width:520px;background:#F2EFFF" aria-hidden="true"><div id="oMeter"></div><span id="oLijn" style="position:absolute;top:-4px;bottom:-4px;width:4px;background:#23213A;border-radius:2px;left:50%"></span></div>
+<p class="small">De balk laat zien hoe hard de microfoon je hoort. Een klap moet over het zwarte streepje komen.</p>
 </div>
 <div class="panel">
 <h2>Stem van Remi</h2>
@@ -325,7 +337,7 @@ const ZIN={
   eiSlaap:'Er slaapt iemand in het ei. Klap heel hard, of tik op het ei!',
   eiBijna:'Hij wordt wakker! Nog een keer!',
   eiUit:'Hallo, ik ben Remi! Dank je wel dat je me wakker hebt gemaakt.',
-  buik:'Tik op mijn buik. Onderaan klinkt laag, bovenaan klinkt hoog.',
+  buik:'Tik op mijn buik, of wrijf erover! Links klinkt laag, rechts klinkt hoog.',
   dicht:'Dit spel komt later. Eerst moet Remi uit het ei!',
   binnenkort:'Dit spel bouwen we binnenkort!',
   fruitStart:'Ik heb honger! Klap het fruit voor me, dan mag ik het opeten.',
@@ -334,7 +346,8 @@ const ZIN={
   goed:'Mmm, lekker! Dat was precies goed!',
   bijna:'Bijna! Nog een keer?',
   niveau:'Wauw, jij kan het! Er komt nieuw fruit bij.',
-  sst:'Bij de maan klap je niet. Dan ben je heel stil.'
+  sst:'Bij de maan klap je niet. Dan ben je heel stil.',
+  tel1:'Eén',tel2:'Twee',tel3:'Drie',tel4:'Vier'
 };
 
 /* ---------- opnames in IndexedDB ---------- */
@@ -417,7 +430,7 @@ const Mic={
       this.buf=new Float32Array(this.an.fftSize);this.bbuf=new Uint8Array(this.an.fftSize);this.ok=true;this.loop();return true
     }catch(e){return false}finally{this.bezig=false}
   },
-  drempel(){return Math.max(.45-store.inst.gevoelig*.38,this.floor*10)},
+  drempel(){return Math.max(.32-store.inst.gevoelig*.29,this.floor*8)},
   loop(){
     /* venster van ~46 ms, zodat ook een trage iPad geen klap tussen twee metingen mist */
     if(this.an.getFloatTimeDomainData)this.an.getFloatTimeDomainData(this.buf);else{this.an.getByteTimeDomainData(this.bbuf);for(let i=0;i<this.bbuf.length;i++)this.buf[i]=(this.bbuf[i]-128)/128}
@@ -455,15 +468,19 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 const sterren=n=>`<svg width="26" height="26" aria-hidden="true"><use href="#i-star" xlink:href="#i-star"/></svg>${n}`;
 
 /* ---------- dialoog ---------- */
-function dialoog({titel,tekst='',invoer=false,ja='Oké',rood=false}){
+function dialoog({titel,tekst='',invoer=false,ja='Oké',rood=false,naam='',leeftijd=null}){
   return new Promise(res=>{
-    const b=$('dlgBack'),inp=$('dlgInput');
+    const b=$('dlgBack'),inp=$('dlgInput');let jaar=leeftijd;
     $('dlgTitle').textContent=titel;$('dlgText').textContent=tekst;$('dlgText').style.display=tekst?'block':'none';
-    inp.style.display=$('dlgLabel').style.display=invoer?'block':'none';inp.value='';
+    inp.style.display=$('dlgLabel').style.display=invoer?'block':'none';inp.value=naam;
+    $('dlgAgeBox').style.display=invoer?'flex':'none';
+    const tekenJaren=()=>{$('dlgAges').innerHTML=[2,3,4,5,6,7,8,9,10,11,12].map(j=>`<button type="button" class="age${j===jaar?' on':''}" role="radio" aria-checked="${j===jaar}" data-j="${j}">${j}</button>`).join('');
+      $('dlgAges').querySelectorAll('.age').forEach(a=>a.onclick=()=>{jaar=+a.dataset.j;tekenJaren()})};
+    if(invoer)tekenJaren();
     $('dlgYes').textContent=ja;$('dlgYes').className='btn '+(rood?'red':'main');
     b.classList.add('on');if(invoer){inp.focus();setTimeout(()=>inp.focus(),60)}
     const klaar=v=>{b.classList.remove('on');$('dlg').onsubmit=null;$('dlgNo').onclick=null;res(v)};
-    $('dlg').onsubmit=e=>{e.preventDefault();if(invoer&&!inp.value.trim()){inp.focus();return}klaar(invoer?inp.value.trim():true)};
+    $('dlg').onsubmit=e=>{e.preventDefault();if(invoer&&!inp.value.trim()){inp.focus();return}if(invoer&&!jaar){$('dlgAges').classList.add('want');$('dlgAgeBox').querySelector('span').textContent='Kies een leeftijd';return}klaar(invoer?{naam:inp.value.trim().slice(0,14),leeftijd:jaar}:true)};
     $('dlgNo').onclick=()=>klaar(null);
   });
 }
@@ -472,12 +489,15 @@ function dialoog({titel,tekst='',invoer=false,ja='Oké',rood=false}){
 function renderKids(){
   const sp=store.spelers;if(!sp.length)editing=false;
   $('kids').classList.toggle('editing',editing);
-  $('profTitle').textContent=editing?'Spelers beheren':sp.length?'Wie gaat er spelen?':'Wie komt Remi wakker maken?';
+  $('profTitle').textContent=editing?'Tik op een speler om aan te passen':sp.length?'Wie gaat er spelen?':'Wie komt Remi wakker maken?';
   $('manageBtn').style.display=sp.length?'block':'none';
   $('manageBtn').textContent=editing?'Klaar':'Spelers beheren';
-  $('kids').innerHTML=sp.map(k=>`<div class="kidWrap"><button class="kid" data-k="${esc(k.id)}"><svg aria-hidden="true"><use href="#${k.fase==='ei'?'egg':'remi'}" xlink:href="#${k.fase==='ei'?'egg':'remi'}"/></svg><span class="naam">${esc(k.naam)}</span></button><button class="del" data-del="${esc(k.id)}" aria-label="${esc(k.naam)} verwijderen">×</button></div>`).join('')
+  $('kids').innerHTML=sp.map(k=>`<div class="kidWrap"><button class="kid" data-k="${esc(k.id)}"><svg aria-hidden="true"><use href="#${k.fase==='ei'?'egg':'remi'}" xlink:href="#${k.fase==='ei'?'egg':'remi'}"/></svg><span class="naam">${esc(k.naam)}</span>${k.leeftijd?`<span class="jaar">${k.leeftijd} jaar</span>`:''}</button><button class="del" data-del="${esc(k.id)}" aria-label="${esc(k.naam)} verwijderen">×</button></div>`).join('')
     +`<button class="kid add" id="addBtn"><span class="plus">+</span>Nieuwe speler</button>`;
-  $('kids').querySelectorAll('.kid[data-k]').forEach(b=>b.addEventListener('click',()=>{if(editing)return;Snd.marimba(67);kid=kidData(b.dataset.k);go('sHome')}));
+  $('kids').querySelectorAll('.kid[data-k]').forEach(b=>b.addEventListener('click',async()=>{
+    const k=kidData(b.dataset.k);
+    if(editing){const r=await dialoog({titel:'Speler aanpassen',invoer:true,ja:'Opslaan',naam:k.naam,leeftijd:k.leeftijd||null});if(r){k.naam=r.naam;k.leeftijd=r.leeftijd;save();renderKids()}return}
+    Snd.marimba(67);kid=k;go('sHome')}));
   $('kids').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{
     const k=kidData(b.dataset.del);
     const ok=await dialoog({titel:`${k.naam} verwijderen?`,tekst:`Remi van ${k.naam} en alles wat er geleerd is, verdwijnt van dit apparaat.`,ja:'Verwijderen',rood:true});
@@ -485,9 +505,9 @@ function renderKids(){
   }));
   $('addBtn').addEventListener('click',async()=>{
     Snd.start();
-    const naam=await dialoog({titel:'Nieuwe speler',invoer:true,ja:'Toevoegen'});
-    if(!naam)return;
-    store.spelers.push({id:'s'+Date.now().toString(36),naam:naam.slice(0,14),fase:'ei',sterren:0,fruit:{niveau:1,gegeten:0}});save();
+    const r=await dialoog({titel:'Nieuwe speler',invoer:true,ja:'Toevoegen'});
+    if(!r)return;
+    store.spelers.push({id:'s'+Date.now().toString(36),naam:r.naam,leeftijd:r.leeftijd,fase:'ei',sterren:0,fruit:{niveau:1,gegeten:0}});save();
     editing=false;Snd.marimba(72);renderKids();
   });
 }
@@ -501,18 +521,20 @@ const ICONS={
   ei:'<svg aria-hidden="true"><use href="#egg" xlink:href="#egg"/></svg>',
   buik:'<svg aria-hidden="true"><use href="#remi" xlink:href="#remi"/></svg>'
 };
+/* categorieën: elk spel hoort bij één categorie en heeft een leeftijd vanaf; later kunnen we hierop filteren of groeperen */
+const CATEGORIE={start:{naam:'Begin',kleur:'#FFE9C7'},ritme:{naam:'Ritme',kleur:'#FFE0E0'},toon:{naam:'Hoog en laag',kleur:'#E2DCFF'},kleur:{naam:'Noten en kleuren',kleur:'#D4F5E9'},luister:{naam:'Luisteren',kleur:'#DDF0FF'},maken:{naam:'Zelf maken',kleur:'#FFF3C4'}};
 const SPELLEN=[
-  {id:'ei',naam:'Het ei',kleur:'#FFE9C7',icon:'ei',open:d=>d.fase==='ei',ga:'sEgg'},
-  {id:'fruit',naam:'Fruitklappen',kleur:'#FFE0E0',icon:'fruit',open:d=>d.fase!=='ei',ga:'sFruit'},
-  {id:'buik',naam:'Regenboogbuik',kleur:'#D4F5E9',icon:'buik',open:d=>d.fase!=='ei',ga:'sBelly'},
-  {id:'hooglaag',naam:'Hoog en laag',kleur:'#E2DCFF',icon:'pijl',open:()=>false}
+  {id:'ei',naam:'Het ei',cat:'start',vanaf:2,icon:'ei',open:d=>d.fase==='ei',ga:'sEgg'},
+  {id:'fruit',naam:'Fruitklappen',cat:'ritme',vanaf:3,icon:'fruit',open:d=>d.fase!=='ei',ga:'sFruit'},
+  {id:'buik',naam:'Regenboogbuik',cat:'kleur',vanaf:2,icon:'buik',open:d=>d.fase!=='ei',ga:'sBelly'},
+  {id:'hooglaag',naam:'Hoog en laag',cat:'toon',vanaf:3,icon:'pijl',open:()=>false}
 ];
 function renderHome(){
   const d=kid;$('whoBtn').textContent=d.naam;$('homeStars').innerHTML=sterren(d.sterren);
   (function(u,h){u.setAttribute('href',h);u.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',h)})($('heroPic').querySelector('use'),d.fase==='ei'?'#egg':'#remi');
   const zin=d.fase==='ei'?'thuisEi':'thuis';$('heroText').textContent=ZIN[zin];
   $('tiles').innerHTML=SPELLEN.filter(s=>s.id!=='ei'||d.fase==='ei').map(s=>{const open=s.open(d);
-    return `<button class="tile${open?'':' locked'}" style="background:${s.kleur}" data-s="${s.id}">${ICONS[s.icon]}${s.naam}${open?'':'<span class="lock" aria-label="nog dicht"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#23213A" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'}</button>`}).join('');
+    return `<button class="tile${open?'':' locked'}" style="background:${CATEGORIE[s.cat].kleur}" data-s="${s.id}"><span class="cat">${CATEGORIE[s.cat].naam}</span>${ICONS[s.icon]}${s.naam}${open?'':'<span class="lock" aria-label="nog dicht"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#23213A" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'}</button>`}).join('');
   $('tiles').querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>{const s=SPELLEN.find(x=>x.id===b.dataset.s);
     if(s.open(d)){Snd.marimba(72,.6);go(s.ga)}else{Snd.marimba(48,.5);Stem.zeg(d.fase==='ei'?'dicht':'binnenkort')}}));
   setTimeout(()=>{if(scherm==='sHome')Stem.zeg(zin)},250);
@@ -553,7 +575,18 @@ opTik($('eggWrap'),()=>{Snd.klap();klap(Snd.nu,'tik')});
 /* ---------- regenboogbuik ---------- */
 function renderBelly(){
   $('bars').innerHTML=NOTEN.map((n,i)=>`<button class="bar" style="background:${n.kleur};height:${40+i*8}%" data-i="${i}" aria-label="${n.do}">${n.do}</button>`).join('');
-  $('bars').querySelectorAll('.bar').forEach(b=>opTik(b,()=>{const n=NOTEN[b.dataset.i];Snd.marimba(n.midi);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)}));
+  /* tikken én wrijven: elke staaf die je vinger binnenkomt klinkt */
+  const laatst={},speel=b=>{const n=NOTEN[b.dataset.i];Snd.marimba(n.midi,.8);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)};
+  const op=(id,x,y)=>{const el=document.elementFromPoint(x,y),b=el&&el.closest?el.closest('.bar'):null;if(b&&laatst[id]!==b){laatst[id]=b;speel(b)}else if(!b)laatst[id]=null};
+  const box=$('bars');let muis=false;
+  if(window.PointerEvent){
+    box.onpointerdown=e=>{muis=true;laatst[e.pointerId]=null;op(e.pointerId,e.clientX,e.clientY)};
+    box.onpointermove=e=>{if(muis||e.pointerType!=='mouse')if(e.buttons||e.pointerType!=='mouse')op(e.pointerId,e.clientX,e.clientY)};
+    window.addEventListener('pointerup',()=>{muis=false});
+  }else{
+    box.ontouchstart=box.ontouchmove=e=>{e.preventDefault();for(let i=0;i<e.changedTouches.length;i++){const t=e.changedTouches[i];if(e.type==='touchstart')laatst[t.identifier]=null;op(t.identifier,t.clientX,t.clientY)}};
+    box.onmousedown=e=>{muis=true;laatst.m=null;op('m',e.clientX,e.clientY)};box.onmousemove=e=>{if(muis)op('m',e.clientX,e.clientY)};window.addEventListener('mouseup',()=>{muis=false});
+  }
   Stem.zeg('buik');
 }
 
@@ -585,10 +618,19 @@ async function startFruit(){
   if(kid.fruit.niveau===2&&!kid.fruit.sstUitgelegd&&patroon.includes('sst')){kid.fruit.sstUitgelegd=true;save();$('fruitText').textContent=ZIN.sst;await Stem.zeg('sst')}
   ronde();
 }
+/* aftellen: tik op de tel, het getal groot in beeld en hardop gezegd (iets vóór de tel, want een stem start traag) */
+function aftellen(t0,b,g){
+  for(let i=0;i<4;i++){
+    Snd.tik(t0+i*b,i===0);
+    setTimeout(()=>{if(g!==gen)return;Stem.zeg('tel'+(i+1))},Math.max(0,(t0+i*b-Snd.nu)*1000-140));
+    setTimeout(()=>{if(g!==gen)return;const el=$('tel');el.textContent=i+1;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')},Math.max(0,(t0+i*b-Snd.nu)*1000));
+  }
+  setTimeout(()=>{$('tel').classList.remove('on')},(t0+4*b-Snd.nu)*1000);
+}
 function markeer(i,aan){document.querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('now',!!aan&&j===i))}
 async function speelVoor(){
-  const b=60/BPM,t0=Snd.nu+.3;
-  for(let i=0;i<4;i++)Snd.tik(t0+i*b,i===0);
+  const b=60/BPM,t0=Snd.nu+.4;
+  aftellen(t0,b,gen);
   const start=t0+4*b;
   patroon.forEach((f,i)=>{FRUIT[f].klap.forEach(o=>Snd.klap(start+(i+o)*b));const g=gen;setTimeout(()=>{if(g===gen)markeer(i,true)},(start+i*b-Snd.nu)*1000)});
   await wacht((start+4*b-Snd.nu)*1000+150);markeer(-1);
@@ -600,9 +642,9 @@ async function ronde(){
   await speelVoor();if(weg())return;
   $('fruitText').textContent=ZIN.jij;await Stem.zeg('jij');if(weg())return;
   /* aftellen en luisteren */
-  const b=60/BPM,t0=Snd.nu+.25;for(let i=0;i<4;i++)Snd.tik(t0+i*b,i===0);
+  const b=60/BPM,t0=Snd.nu+.4;aftellen(t0,b,g);
   const start=t0+4*b,eind=start+4*b,klappen=[];
-  klapHandler=(t)=>{if(t<start-.25*b||t>eind)return;klappen.push(t);const i=Math.min(3,Math.max(0,Math.floor((t-start+.25*b)/b)));const k=$('k'+i);if(k)k.insertAdjacentHTML('beforeend','<i></i>')};
+  klapHandler=(t,bron)=>{if(t<start-(bron==='mic'?.12:.25)*b||t>eind)return;klappen.push(t);const i=Math.min(3,Math.max(0,Math.floor((t-start+.25*b)/b)));const k=$('k'+i);if(k)k.insertAdjacentHTML('beforeend','<i></i>')};
   for(let i=0;i<4;i++)setTimeout(()=>{if(!weg())markeer(i,true)},(start+i*b-Snd.nu)*1000);
   await wacht((eind-Snd.nu)*1000+120);if(weg())return;klapHandler=null;markeer(-1);
   /* beoordelen per tel */
@@ -665,7 +707,8 @@ function renderOuders(){
   klapHandler=()=>{if(!testAan)return;$('flash').classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>$('flash').classList.remove('on'),180)};
 }
 $('gevoelig').addEventListener('input',e=>{store.inst.gevoelig=+e.target.value;save()});
-$('micTest').addEventListener('click',async()=>{const ok=await Mic.start();testAan=ok;$('micState').textContent=ok?'Klap maar!':'De microfoon doet niet mee. Geef toestemming in de instellingen.';$('micTest').textContent=ok?'Test loopt':'Opnieuw proberen'});
+function ouderMeter(){if(scherm!=='sOuders')return;const max=.6,l=Math.min(1,Mic.level/max);$('oMeter').style.width=(l*100)+'%';$('oLijn').style.left=(Math.min(1,Mic.drempel()/max)*100)+'%';requestAnimationFrame(ouderMeter)}
+$('micTest').addEventListener('click',async()=>{const ok=await Mic.start();if(ok)ouderMeter();testAan=ok;$('micState').textContent=ok?'Klap maar!':'De microfoon doet niet mee. Geef toestemming in de instellingen.';$('micTest').textContent=ok?'Test loopt':'Opnieuw proberen'});
 $('stemKeuze').addEventListener('change',e=>{store.inst.stem=e.target.value;save()});
 $('stemTest').addEventListener('click',()=>Stem.tts(ZIN.eiUit));
 
